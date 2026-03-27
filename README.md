@@ -198,14 +198,29 @@ Both mechanisms write to the log, display on the HUD, and send a cease-fire flag
 ## Project Structure
 
 ```
-drone-turret/
-├── tracker.py            # PC: detection, tracking, HUD, alert server
+xbow/
+├── tracker.py            # PC: camera, YOLO detection, HUD, UDP to the turret, alert server
+├── targeting.py          # Tracking, Kalman prediction, behaviour, threat scoring, safety-sticker check
 ├── turret_esp32.py       # ESP32: servo control, firing, manual override
+├── tests/                # Unit tests for targeting.py
 ├── requirements.txt      # Python dependencies
-├── safety_sticker.jpeg   # Reference image for the safety sticker
 ├── recordings/           # Auto-created: video clips
 └── logs/                 # Auto-created: structured log files
 ```
+
+### Tests
+
+`targeting.py` holds all the decision logic and needs no camera, model weights or hardware, so it is
+unit-tested on its own: distance from bounding-box width, Kalman extrapolation, track identity and
+expiry, behaviour classification (aggressive / approaching / hovering / leaving), threat ranking, and the
+cyan-and-yellow safety-sticker check that aborts firing.
+
+```bash
+pip install -r requirements-dev.txt
+pytest -q
+```
+
+CI runs the tests and lint on every push.
 
 ---
 

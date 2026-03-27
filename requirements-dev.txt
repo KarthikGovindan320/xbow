@@ -1,0 +1,6 @@
+# The targeting tests need only these, not YOLO, torch or pygame.
+numpy>=1.24
+opencv-python-headless>=4.8
+filterpy>=1.4.5
+pytest>=8
+ruff>=0.6
