@@ -6,24 +6,25 @@ An autonomous anti-drone turret system combining computer vision, RF detection, 
 
 ## Architecture
 
-```
-┌─────────────────────────────────┐         UDP          ┌──────────────────┐
-│         PC  (tracker.py)        │ ──────────────────►  │  ESP32 Turret    │
-│                                 │  {yaw, pitch, dist}  │ (turret_esp32.py)│
-│  YOLO Drone Detection           │                      │                  │
-│  YOLO Civilian Detection        │                      │  Servo Yaw/Pitch │
-│  Kalman Filter + Prediction     │                      │  Laser Tracking  │
-│  Multi-Target Priority Queue    │                      │  Laser Firing    │
-│  Behavior Analysis              │                      │  Auto-fire       │
-│  RF Threat Scanning             │                      │  Ultrasonic Dist │
-│  Radar HUD + Recording          │                      │  Joystick Manual │
-│  Civilian / Sticker Abort       │                      │  LCD Display     │
-│  TCP Alert Server               │                      │  Buzzer          │
-└─────────────────────────────────┘                      └──────────────────┘
-         │
-         ▼
-  TCP Clients (9000)
-  logs/  recordings/
+```mermaid
+flowchart LR
+    subgraph PC["PC Vision & Tracking (tracker.py)"]
+        CAM["Camera Feed"] --> YOLO["YOLO Drone & Civilian Detection"]
+        RF["Wi-Fi RF Threat Scanner"] --> PQ["Multi-Target Priority Queue"]
+        YOLO --> KF["Kalman Filter & Lead Prediction"]
+        KF --> PQ
+        PQ --> BEH["Behavior Analysis & Civilian Abort"]
+        BEH --> HUD["Radar HUD, Logs & Recordings"]
+    end
+
+    subgraph ESP["ESP32 Turret (turret_esp32.py)"]
+        UDP["UDP Receiver {yaw, pitch, dist}"] --> SERVO["Pan/Tilt Servos + Ultrasonic"]
+        SERVO --> FIRE["Laser Tracking & Auto-Fire Cooldown"]
+        JOY["Manual Joystick / LCD / Buzzer"] --> FIRE
+    end
+
+    BEH -->|"UDP 60 Hz"| UDP
+    HUD -->|"TCP :9000"| CLIENTS["Alert Clients"]
 ```
 
 ---
